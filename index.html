@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Encomiendas Retenidas | Correo Argentino</title>
+  <meta name="description" content="Verificá tu identidad para acceder a tus encomiendas retenidas en aduana." />
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page {
+      flex: 1;
+      background: linear-gradient(135deg, #1a3a5c 0%, #0d2240 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(255,255,255,0.03) 50px),
+        repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(255,255,255,0.03) 50px);
+      pointer-events: none;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #a8d4ff;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      background: #e8b200;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .logo-text { font-size: 18px; font-weight: 500; color: #fff; line-height: 1.2; }
+    .logo-sub { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 500;
+      color: #fff;
+      text-align: center;
+      line-height: 1.35;
+      max-width: 480px;
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .highlight { color: #e8b200; }
+
+    .subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      max-width: 380px;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    .counter-bar {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      max-width: 340px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .counter-dot {
+      width: 8px;
+      height: 8px;
+      background: #4caf7d;
+      border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .counter-text { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.4; }
+    .counter-text strong { color: #fff; }
+
+    .captcha-box {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+      position: relative;
+      z-index: 1;
+      margin-bottom: 1.5rem;
+    }
+
+    .captcha-inner { display: flex; align-items: center; gap: 14px; }
+
+    .check-wrap {
+      width: 38px;
+      height: 38px;
+      border: 2px solid #c8c8c8;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      flex-shrink: 0;
+      background: #fff;
+      user-select: none;
+    }
+
+    .check-wrap:hover { border-color: #4a90d9; }
+    .check-wrap.loading { border-color: #4a90d9; cursor: default; }
+    .check-wrap.done { border-color: #187c37; cursor: default; }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid #e0e0e0;
+      border-top-color: #4a90d9;
+      border-radius: 50%;
+      display: none;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .checkmark { display: none; color: #187c37; font-size: 22px; font-weight: 700; }
+
+    .check-wrap.loading .spinner { display: block; }
+    .check-wrap.done .spinner { display: none; }
+    .check-wrap.done .checkmark { display: block; }
+
+    .captcha-label { font-size: 15px; color: #222; font-weight: 400; flex: 1; }
+    .captcha-brand { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .captcha-brand-logo { font-size: 10px; font-weight: 700; color: #4a90d9; letter-spacing: 0.05em; }
+    .captcha-brand-sub { font-size: 9px; color: #999; }
+
+    .captcha-footer {
+      margin-top: 0.75rem;
+      font-size: 11px;
+      color: #aaa;
+      text-align: center;
+      border-top: 1px solid #f0f0f0;
+      padding-top: 0.5rem;
+    }
+
+    .redirect-msg {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .redirect-msg p { font-size: 13px; color: rgba(255,255,255,0.55); }
+
+    .spinner-redirect {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: #e8b200;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .trust-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem 1.5rem;
+      margin-top: 1.5rem;
+      margin-bottom: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .trust-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: rgba(255,255,255,0.45); }
+
+    footer {
+      background: rgba(0,0,0,0.55);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 1.25rem 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 16px;
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-links a {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: rgba(255,255,255,0.75); text-decoration: underline; }
+
+    .footer-sep { color: rgba(255,255,255,0.2); font-size: 12px; }
+
+    .footer-disclaimer {
+      font-size: 10.5px;
+      color: rgba(255,255,255,0.28);
+      text-align: center;
+      line-height: 1.6;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 21px; }
+      .captcha-box { padding: 1rem 1.1rem; }
+      .trust-bar { gap: 0.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<main class="page">
+  <span class="badge">📦 Sistema de Correo Argentino</span>
+
+  <div class="logo-area">
+    <div class="logo-icon">📬</div>
+    <div>
+      <div class="logo-text">Correo Argentino</div>
+      <div class="logo-sub">Portal de Encomiendas Retenidas</div>
+    </div>
+  </div>
+
+  <h1>Tenés <span class="highlight">encomiendas retenidas</span> esperando ser retiradas</h1>
+  <p class="subtitle">Detectamos paquetes internacionales frenados en aduana. Verificá tu identidad para ver los detalles y gestionar la entrega.</p>
+
+  <div class="counter-bar">
+    <div class="counter-dot"></div>
+    <div class="counter-text">
+      <strong id="liveCount">1.247 personas</strong> gestionaron sus paquetes hoy
+    </div>
+  </div>
+
+  <div class="captcha-box">
+    <div class="captcha-inner">
+      <div class="check-wrap" id="checkWrap" onclick="handleCheck()" role="checkbox" aria-checked="false" tabindex="0">
+        <div class="spinner" id="spinner" aria-hidden="true"></div>
+        <div class="checkmark" id="checkmark" aria-hidden="true">✓</div>
+      </div>
+      <div class="captcha-label">No soy un robot</div>
+      <div class="captcha-brand">
+        <div class="captcha-brand-logo">reCAPTCHA</div>
+        <div class="captcha-brand-sub">Privacidad · Términos</div>
+      </div>
+    </div>
+    <div class="captcha-footer">Verificación de seguridad obligatoria</div>
+  </div>
+
+  <div class="redirect-msg" id="redirectMsg" aria-live="polite">
+    <div class="spinner-redirect" aria-hidden="true"></div>
+    <p>Verificando identidad, aguardá un momento...</p>
+  </div>
+
+  <div class="trust-bar" aria-label="Indicadores de seguridad">
+    <div class="trust-item">🔒 Conexión segura</div>
+    <div class="trust-item">✅ Verificado</div>
+    <div class="trust-item">🛡️ SSL</div>
+  </div>
+</main>
+
+<footer>
+  <nav class="footer-links" aria-label="Links legales">
+    <a href="privacidad.html">Política de Privacidad</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <a href="terminos.html">Términos y Condiciones</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <a href="aviso-legal.html">Aviso Legal</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <a href="cookies.html">Política de Cookies</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <a href="contacto.html">Contacto</a>
+  </nav>
+  <p class="footer-disclaimer">
+    Este sitio es un portal informativo independiente y no está afiliado, patrocinado ni respaldado oficialmente por Correo Argentino S.A. ni por ningún organismo gubernamental de la República Argentina. La información provista tiene carácter orientativo. Al continuar navegando en este sitio, aceptás nuestra Política de Privacidad y los Términos y Condiciones. Este sitio utiliza cookies para mejorar la experiencia del usuario. © 2025 Portal de Gestión de Encomiendas. Todos los derechos reservados.
+  </p>
+</footer>
+
+<script>
+  var checked = false;
+  var REDIRECT_URL = 'https://recetasdepasteles.online/';
+
+  function handleCheck() {
+    if (checked) return;
+    checked = true;
+    var wrap = document.getElementById('checkWrap');
+    wrap.setAttribute('aria-checked', 'true');
+    wrap.classList.add('loading');
+
+    setTimeout(function () {
+      wrap.classList.remove('loading');
+      wrap.classList.add('done');
+      document.getElementById('redirectMsg').style.display = 'flex';
+
+      setTimeout(function () {
+        window.location.href = REDIRECT_URL;
+      }, 1200);
+    }, 1400);
+  }
+
+  document.getElementById('checkWrap').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCheck(); }
+  });
+
+  var count = 1247;
+  setInterval(function () {
+    count += Math.floor(Math.random() * 3);
+    document.getElementById('liveCount').textContent = count.toLocaleString('es-AR') + ' personas';
+  }, 4000);
+</script>
+
+</body>
+</html>
